@@ -1,0 +1,99 @@
+﻿<Window
+    x:Class="Planitario.Views.CameraRotationWindow"
+    xmlns:local="clr-namespace:Planitario.Views"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Ajuster la caméra"
+    Width="440"
+    Height="640"
+    MinWidth="380"
+    MinHeight="560"
+    Background="{DynamicResource BackgroundBrush}"
+    WindowStartupLocation="CenterOwner">
+
+    <!--  Même barre de titre que la fenêtre Planitario, aux couleurs de NINA  -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome
+            CaptionHeight="30"
+            CornerRadius="0"
+            GlassFrameThickness="0"
+            ResizeBorderThickness="6"
+            UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <DockPanel Background="{DynamicResource SecondaryBackgroundBrush}">
+        <Grid Height="30" DockPanel.Dock="Top">
+            <StackPanel
+                Margin="8,0,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+                <Path
+                    Width="16"
+                    Height="16"
+                    Data="{DynamicResource PuzzlePieceSVG}"
+                    Fill="{DynamicResource ButtonForegroundDisabledBrush}"
+                    Stretch="Uniform" />
+                <TextBlock
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource ButtonForegroundDisabledBrush}"
+                    Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </StackPanel>
+            <Button
+                Width="45"
+                HorizontalAlignment="Right"
+                Click="Close_Click"
+                Style="{DynamicResource CloseWindowButton}"
+                WindowChrome.IsHitTestVisibleInChrome="True">
+                <Path
+                    Margin="10"
+                    Data="{DynamicResource CancelSVG}"
+                    Stretch="Uniform"
+                    Style="{DynamicResource WindowCloseButtonPath}"
+                    UseLayoutRounding="True" />
+            </Button>
+        </Grid>
+
+        <Border Margin="10" Padding="16,10,16,12" Background="{DynamicResource BackgroundBrush}">
+            <Grid>
+                <Grid.Resources>
+                    <Style x:Key="Lbl" TargetType="TextBlock">
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+                        <Setter Property="TextWrapping" Value="Wrap" />
+                    </Style>
+                </Grid.Resources>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock x:Name="TargetText" Grid.Row="0" FontSize="14" FontWeight="SemiBold" Style="{StaticResource Lbl}" />
+
+                <local:CameraBackView x:Name="Back" Grid.Row="1" Margin="0,8" />
+
+                <TextBlock x:Name="ResultText" Grid.Row="2" FontSize="15" Style="{StaticResource Lbl}" />
+                <TextBlock x:Name="StatusText" Grid.Row="3" Margin="0,6,0,0" Opacity="0.8" Style="{StaticResource Lbl}" />
+
+                <StackPanel Grid.Row="4" Margin="0,10,0,0">
+                    <CheckBox x:Name="InvertBox" Checked="InvertBox_Changed" Unchecked="InvertBox_Changed"
+                              ToolTip="Si la caméra s'éloigne du cadre en suivant la flèche (renvoi coudé, miroir…), coche cette case">
+                        <TextBlock Style="{StaticResource Lbl}" Text="Inverser le sens de la flèche" />
+                    </CheckBox>
+                    <TextBlock Margin="0,6,0,0" Opacity="0.7" Style="{StaticResource Lbl}"
+                               Text="Caméra vue de l'arrière, en regardant vers le ciel. Les poses utilisent les réglages d'astrométrie du profil NINA (durée, filtre, binning)." />
+                </StackPanel>
+
+                <StackPanel Grid.Row="5" Margin="0,14,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
+                    <Button x:Name="AdjustButton" Width="110" Height="32" Click="Adjust_Click" Content="Ajuster" ToolTip="Poses et astrométrie en boucle" />
+                    <Button Width="110" Height="32" Margin="10,0,0,0" Click="Stop_Click" Content="Stop" ToolTip="Arrêter les poses et fermer la fenêtre" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </DockPanel>
+</Window>

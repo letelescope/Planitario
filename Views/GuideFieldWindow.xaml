@@ -1,0 +1,126 @@
+﻿<Window
+    x:Class="Planitario.Views.GuideFieldWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Champ du guidage"
+    Width="520"
+    Height="560"
+    MinWidth="440"
+    MinHeight="480"
+    Background="{DynamicResource BackgroundBrush}"
+    WindowStartupLocation="CenterOwner">
+
+    <!--  Même barre de titre que la fenêtre Planitario, aux couleurs de NINA  -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome
+            CaptionHeight="30"
+            CornerRadius="0"
+            GlassFrameThickness="0"
+            ResizeBorderThickness="6"
+            UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <DockPanel Background="{DynamicResource SecondaryBackgroundBrush}">
+        <Grid Height="30" DockPanel.Dock="Top">
+            <StackPanel
+                Margin="8,0,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+                <Path
+                    Width="16"
+                    Height="16"
+                    Data="{DynamicResource PuzzlePieceSVG}"
+                    Fill="{DynamicResource ButtonForegroundDisabledBrush}"
+                    Stretch="Uniform" />
+                <TextBlock
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource ButtonForegroundDisabledBrush}"
+                    Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </StackPanel>
+            <Button
+                Width="45"
+                HorizontalAlignment="Right"
+                Click="Close_Click"
+                Style="{DynamicResource CloseWindowButton}"
+                WindowChrome.IsHitTestVisibleInChrome="True">
+                <Path
+                    Margin="10"
+                    Data="{DynamicResource CancelSVG}"
+                    Stretch="Uniform"
+                    Style="{DynamicResource WindowCloseButtonPath}"
+                    UseLayoutRounding="True" />
+            </Button>
+        </Grid>
+
+        <Border Margin="10" Padding="16,10,16,12" Background="{DynamicResource BackgroundBrush}">
+            <Grid>
+                <Grid.Resources>
+                    <Style x:Key="Lbl" TargetType="TextBlock">
+                        <Setter Property="VerticalAlignment" Value="Center" />
+                        <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+                        <Setter Property="TextWrapping" Value="Wrap" />
+                    </Style>
+                </Grid.Resources>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBlock x:Name="GuiderText" Grid.Row="0" FontSize="14" FontWeight="SemiBold" Style="{StaticResource Lbl}" />
+
+                <StackPanel Grid.Row="1" Margin="0,12,0,0" Orientation="Horizontal">
+                    <TextBlock Margin="0,0,8,0" Style="{StaticResource Lbl}" Text="Pose de guidage pour la mesure" />
+                    <ComboBox x:Name="ExposureBox" Width="110" VerticalContentAlignment="Center"
+                              ToolTip="Durée de pose appliquée à PHD2 le temps de la mesure (plus d'étoiles pour l'astrométrie), puis rétablie" />
+                </StackPanel>
+
+                <Button x:Name="MeasureButton" Grid.Row="2" Height="34" Margin="0,14,0,0" Click="Measure_Click" Content="Champ du guider"
+                        ToolTip="Astrométrie de la caméra principale, puis de la caméra de guidage" />
+
+                <Border Grid.Row="3" Margin="0,14,0,0" Padding="12,10" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,0,14,6" Style="{StaticResource Lbl}" Text="Différence d'orientation" />
+                        <TextBlock x:Name="DiffText" Grid.Row="0" Grid.Column="1" Margin="0,0,0,6" FontSize="20" FontWeight="SemiBold" Foreground="#FF5AA0FF" Text="–" />
+                        <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,0,14,4" Style="{StaticResource Lbl}" Text="Caméra principale" />
+                        <TextBlock x:Name="MainText" Grid.Row="1" Grid.Column="1" Margin="0,0,0,4" Style="{StaticResource Lbl}" Text="–" />
+                        <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,0,14,4" Style="{StaticResource Lbl}" Text="Caméra de guidage" />
+                        <TextBlock x:Name="GuideText" Grid.Row="2" Grid.Column="1" Margin="0,0,0,4" Style="{StaticResource Lbl}" Text="–" />
+                        <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,0,14,4" Style="{StaticResource Lbl}" Text="Champ du guidage" />
+                        <TextBlock x:Name="FieldText" Grid.Row="3" Grid.Column="1" Margin="0,0,0,4" Style="{StaticResource Lbl}" Text="–" />
+                        <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,0,14,4" Style="{StaticResource Lbl}" Text="Écart des centres" />
+                        <TextBlock x:Name="OffsetText" Grid.Row="4" Grid.Column="1" Margin="0,0,0,4" Style="{StaticResource Lbl}" Text="–" />
+                        <TextBlock Grid.Row="5" Grid.Column="0" Margin="0,0,14,0" Style="{StaticResource Lbl}" Text="Mesuré" />
+                        <TextBlock x:Name="DateText" Grid.Row="5" Grid.Column="1" Style="{StaticResource Lbl}" Text="–" />
+                    </Grid>
+                </Border>
+
+                <TextBlock x:Name="StatusText" Grid.Row="4" Margin="0,10,0,0" Opacity="0.85" Style="{StaticResource Lbl}" />
+
+                <DockPanel Grid.Row="5" Margin="0,12,0,0">
+                    <Button DockPanel.Dock="Right" Width="100" Height="30" Margin="8,0,0,0" Click="Close_Click" Content="Fermer" />
+                    <Button DockPanel.Dock="Right" Width="130" Height="30" Click="Clear_Click" Content="Effacer le champ" ToolTip="Supprimer le champ mémorisé (le cadre bleu disparaît)" />
+                    <TextBlock Opacity="0.7" Style="{StaticResource Lbl}" Text="Le champ est mémorisé et suit le cadre rouge ; il n'est remesuré qu'avec le bouton." />
+                </DockPanel>
+            </Grid>
+        </Border>
+    </DockPanel>
+</Window>

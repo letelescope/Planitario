@@ -1,0 +1,69 @@
+﻿<ResourceDictionary
+    x:Class="Planitario.Resources.Options"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--  NINA cherche le modèle "<Nom du plugin>_Options" ; le DataContext est l'instance de PlanitarioPlugin  -->
+    <DataTemplate x:Key="Planitario_Options">
+        <StackPanel Margin="5" Orientation="Vertical">
+
+            <TextBlock
+                Margin="0,0,0,6"
+                FontWeight="Bold"
+                Text="Planétarium utilisé par le bouton Import" />
+
+            <RadioButton
+                Margin="0,2"
+                Content="Stellarium (logiciel) : NINA interroge le vrai Stellarium"
+                GroupName="PlanitarioMode"
+                IsChecked="{Binding UseRealStellarium, Mode=TwoWay}" />
+
+            <RadioButton
+                Margin="0,2"
+                Content="Planétarium intégré (Planitario) : NINA interroge le plugin"
+                GroupName="PlanitarioMode"
+                IsChecked="{Binding UseIntegratedPlanetarium, Mode=TwoWay}" />
+
+            <StackPanel Margin="20,8,0,0" Orientation="Horizontal">
+                <TextBlock VerticalAlignment="Center" Text="Port local du planétarium intégré :" />
+                <TextBox
+                    Width="70"
+                    Margin="6,0,0,0"
+                    Text="{Binding ServerPort, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                <TextBlock
+                    Margin="6,0,0,0"
+                    VerticalAlignment="Center"
+                    Opacity="0.6"
+                    Text="(8091 par défaut, différent de celui de Stellarium)" />
+            </StackPanel>
+
+            <StackPanel Margin="20,6,0,0" Orientation="Horizontal">
+                <CheckBox VerticalAlignment="Center" IsChecked="{Binding OpenOnStartup, Mode=TwoWay}" />
+                <TextBlock
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Text="Ouvrir le planétarium au démarrage de NINA (sinon, il s'ouvre au premier Import)" />
+            </StackPanel>
+
+            <TextBlock
+                Margin="0,10,0,0"
+                Text="{Binding StatusText}"
+                TextWrapping="Wrap" />
+
+            <TextBlock
+                Margin="0,6,0,0"
+                Opacity="0.6"
+                Text="En mode intégré, Planitario règle lui-même Options &gt; Équipement &gt; Planétarium sur Stellarium avec l'hôte 127.0.0.1 et ce port. Il remet tes réglages d'origine quand tu reviens au vrai Stellarium."
+                TextWrapping="Wrap" />
+
+            <TextBlock
+                Margin="0,16,0,4"
+                FontWeight="Bold"
+                Text="Crédits" />
+            <TextBlock
+                Opacity="0.7"
+                TextWrapping="Wrap"
+                Text="Étoiles : base HYG v4.1 (David Nash, astronexus.com), licence CC BY-SA 4.0, d'après le catalogue Hipparcos de l'ESA ; le fichier d'étoiles intégré au plugin, dérivé de cette base, est diffusé sous la même licence. Voie lactée et constellations : données d3-celestial (Olaf Frohn), licence BSD-3-Clause. Météo : Weather data by Open-Meteo.com, licence CC BY 4.0. Images satellite : © EUMETSAT (EUMETView), licence CC BY 4.0. Seeing : 7Timer!. Radar : Weather data by RainViewer. Objets du ciel profond, horizon et matériel : base et profil de NINA. Calculs : Jean Meeus, « Astronomical Algorithms » ; Soleil, Lune et planètes : méthode de Paul Schlyter. Planitario est distribué sous licence MPL-2.0." />
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

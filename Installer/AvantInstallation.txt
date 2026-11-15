@@ -1,0 +1,18 @@
+﻿Planitario – planétarium léger pour NINA 3.2
+
+Planitario sera installé dans le dossier des plugins de NINA :
+%LOCALAPPDATA%\NINA\Plugins\3.0.0\Planitario
+
+NINA doit être fermé pendant l'installation.
+
+Après l'installation :
+1. Lance NINA.
+2. Dans Options > Plugins > Planitario, choisis « Planétarium intégré (Planitario) ».
+   Planitario règle alors lui-même Options > Équipement > Planétarium (Stellarium, 127.0.0.1, port 8091).
+3. Dans l'assistant de cadrage, clique sur Import : le planétarium s'ouvre. Choisis ton objet et ton cadrage,
+   puis clique de nouveau sur Import (ou sur « Envoyer au cadrage NINA »).
+
+Pour revenir au vrai Stellarium, choisis « Stellarium (logiciel) » dans les options du plugin :
+tes réglages d'origine sont remis.
+
+Désinstallation : Paramètres Windows > Applications > Planitario (plugin NINA), NINA fermé.

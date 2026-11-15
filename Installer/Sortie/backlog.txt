@@ -1,0 +1,21 @@
+v1.8.1.1
+* outil Sélection d'objets :
+	- ajout d'une colonne supplémentaire Popularité qui permet de classer les objets par niveau de popularité
+	- les en-têtes de colonnes sont maintenant interactives et permettent de classer les objets selon les différents critères  
+	- limitation de la liste au x objets les plus populaires
+* ajout d'un outil de zoom
+
+
+v1.8.1.0
+* ajout de l'outil "Ajuster la camera"
+* message d'avertissement si averse prévue
+* durée de visibilité selon horizon
+
+
+v. 1.8.0.0
+* Ajout de l'outil mprévision météo local avec carte satellite animée
+
+v. 1.7.2.0
+* Ajout de 4 boutons dans la barre de tâche : sélection d'objets, cadrage, contrôle telescope et pointer/centrer
+* Correction d'un bug au lancement de Planitario depuis l'onglet Acquisition : le télescopen ne répondait pas
+* Ajout du bouton "Sauvegarde" pour sauvegarder un cadrage (format de fichier "*.cdp"). Le bouton fichier permet maintenant d'ouvir à la fois un fichier fit ou un fichier cdp

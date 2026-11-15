@@ -1,0 +1,609 @@
+﻿<Window
+    x:Class="Planitario.Views.PlanitarioWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="clr-namespace:Planitario.Views"
+    Title="Planitario"
+    Width="1540"
+    Height="980"
+    MinWidth="600"
+    MinHeight="400"
+    Background="{DynamicResource BackgroundBrush}"
+    WindowStartupLocation="CenterOwner">
+
+    <!--  Barre de titre aux couleurs de NINA (même principe que ses propres fenêtres)  -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome
+            CaptionHeight="30"
+            CornerRadius="0"
+            GlassFrameThickness="0"
+            ResizeBorderThickness="6"
+            UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <DockPanel x:Name="RootPanel" Background="{DynamicResource SecondaryBackgroundBrush}">
+        <Grid Height="30" DockPanel.Dock="Top">
+            <StackPanel
+                Margin="8,0,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+                <Path
+                    Width="16"
+                    Height="16"
+                    Data="{DynamicResource PuzzlePieceSVG}"
+                    Fill="{DynamicResource ButtonForegroundDisabledBrush}"
+                    Stretch="Uniform" />
+                <TextBlock
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource ButtonForegroundDisabledBrush}"
+                    Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
+                <!--  Menu Affichage (construit dans le code)  -->
+                <Menu
+                    x:Name="MainMenu"
+                    Margin="16,0,0,0"
+                    VerticalAlignment="Center"
+                    Background="Transparent"
+                    WindowChrome.IsHitTestVisibleInChrome="True" />
+                <!--  Zoom sans souris : − / niveaux / +  -->
+                <StackPanel
+                    Margin="114,0,0,0"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button
+                        Width="26"
+                        Height="24"
+                        Padding="0"
+                        Click="ZoomOut_Click"
+                        Content="−"
+                        FontSize="15"
+                        ToolTip="Dézoomer"
+                        WindowChrome.IsHitTestVisibleInChrome="True" />
+                    <ComboBox
+                        x:Name="ZoomBox"
+                        Width="92"
+                        Height="24"
+                        Margin="4,0"
+                        VerticalContentAlignment="Center"
+                        IsEditable="True"
+                        IsReadOnly="True"
+                        SelectionChanged="ZoomBox_SelectionChanged"
+                        ToolTip="Champ de vue horizontal"
+                        WindowChrome.IsHitTestVisibleInChrome="True" />
+                    <Button
+                        Width="26"
+                        Height="24"
+                        Padding="0"
+                        Click="ZoomIn_Click"
+                        Content="+"
+                        FontSize="15"
+                        ToolTip="Zoomer"
+                        WindowChrome.IsHitTestVisibleInChrome="True" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel
+                HorizontalAlignment="Right"
+                VerticalAlignment="Stretch"
+                Orientation="Horizontal">
+                <Button
+                    Width="45"
+                    Click="Minimize_Click"
+                    Style="{DynamicResource SecondaryBackgroundButton}"
+                    WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Path
+                        Width="12"
+                        Data="{DynamicResource MinimizeWindowSVG}"
+                        Stretch="Uniform"
+                        Style="{DynamicResource WindowButtonPath}"
+                        UseLayoutRounding="True" />
+                </Button>
+                <Button
+                    Width="45"
+                    Click="Maximize_Click"
+                    Style="{DynamicResource SecondaryBackgroundButton}"
+                    WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Path
+                        Width="12"
+                        Data="{DynamicResource MaximizeSVG}"
+                        Stretch="Uniform"
+                        Style="{DynamicResource WindowButtonPath}"
+                        UseLayoutRounding="True" />
+                </Button>
+                <Button
+                    Width="45"
+                    Click="Close_Click"
+                    Style="{DynamicResource CloseWindowButton}"
+                    WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Path
+                        Margin="10"
+                        Data="{DynamicResource CancelSVG}"
+                        Stretch="Uniform"
+                        Style="{DynamicResource WindowCloseButtonPath}"
+                        UseLayoutRounding="True" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+    <Grid Background="{DynamicResource BackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="280" />
+        </Grid.ColumnDefinitions>
+
+        <!--  Carte du ciel  -->
+        <local:SkyMapControl x:Name="Map" Grid.Row="0" Grid.Column="0" />
+
+        <!--  Panneau latéral  -->
+        <ScrollViewer
+            Grid.Row="0"
+            Grid.Column="1"
+            VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10">
+
+                <TextBlock
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Text="Rechercher" />
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox
+                        x:Name="SearchBox"
+                        Grid.Column="0"
+                        PreviewKeyDown="SearchBox_PreviewKeyDown"
+                        KeyDown="SearchBox_KeyDown"
+                        TextChanged="SearchBox_TextChanged"
+                        LostKeyboardFocus="SearchBox_LostKeyboardFocus"
+                        ToolTip="M31, NGC 7000, Andromeda, Véga, α Lyr, HIP 91262, Lune, Mars… : les suggestions s'affichent pendant la saisie" />
+                    <Button
+                        Grid.Column="1"
+                        Width="34"
+                        Margin="4,0,0,0"
+                        Click="Search_Click"
+                        Content="OK" />
+                </Grid>
+                <!--  Suggestions pendant la saisie : liste intégrée sous le champ (pas de fenêtre flottante)  -->
+                <Border
+                    x:Name="SuggestBorder"
+                    Margin="0,2,0,0"
+                    Background="{DynamicResource SecondaryBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    Visibility="Collapsed">
+                    <ScrollViewer
+                        x:Name="SuggestScroll"
+                        MaxHeight="320"
+                        HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="SuggestPanel" />
+                    </ScrollViewer>
+                </Border>
+                <TextBlock
+                    x:Name="SearchResult"
+                    Margin="0,2,0,0"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Opacity="0.7"
+                    TextWrapping="Wrap" />
+                <!--  Fichier FITS : astrométrie puis cadre placé et orienté d'après le résultat  -->
+                <!--  Fichier : image (astrométrie) ou cadre sauvegardé (.cdp) ; Sauvegarde : cadre actuel en .cdp  -->
+                <Grid Margin="0,6,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="6" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button
+                        x:Name="FileButton"
+                        Height="28"
+                        Click="File_Click"
+                        Content="Fichier…"
+                        ToolTip="Ouvrir une image (FITS, XISF, TIFF : astrométrie, cadre placé et orienté comme l'image) ou un cadre sauvegardé (.cdp)" />
+                    <Button
+                        Grid.Column="2"
+                        Height="28"
+                        Click="SaveFrame_Click"
+                        Content="Sauvegarde…"
+                        ToolTip="Enregistrer le cadre actuel (centre, rotation, mosaïque) dans un fichier .cdp" />
+                </Grid>
+
+                <Separator Margin="0,10,0,10" />
+
+                <TextBlock
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Text="Sélection" />
+                <TextBlock
+                    x:Name="SelName"
+                    Margin="0,6,0,0"
+                    FontSize="18"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Text="Aucune"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="SelDetails"
+                    Margin="0,4,0,0"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Opacity="0.85"
+                    Text="Clique sur une étoile ou un objet pour le sélectionner. Double-clic : sélectionner et centrer."
+                    TextWrapping="Wrap" />
+
+                <UniformGrid Margin="0,10,0,0" Columns="2">
+                    <Button
+                        x:Name="CenterButton"
+                        Height="28"
+                        Margin="0,0,3,0"
+                        Click="Center_Click"
+                        Content="Centrer"
+                        IsEnabled="False" />
+                    <Button
+                        x:Name="ClearButton"
+                        Height="28"
+                        Margin="3,0,0,0"
+                        Click="Clear_Click"
+                        Content="Désélectionner"
+                        IsEnabled="False" />
+                </UniformGrid>
+
+                <Separator Margin="0,14,0,10" />
+
+                <TextBlock
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Text="Cadre caméra" />
+                <TextBlock
+                    x:Name="FrameInfo"
+                    Margin="0,4,0,0"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Opacity="0.75"
+                    TextWrapping="Wrap" />
+
+                <StackPanel Margin="0,8,0,6" Orientation="Horizontal">
+                    <CheckBox
+                        x:Name="FrameVisibleBox"
+                        VerticalAlignment="Center"
+                        Checked="FrameSettings_Changed"
+                        IsChecked="True"
+                        Unchecked="FrameSettings_Changed" />
+                    <TextBlock
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource PrimaryBrush}"
+                        Text="Afficher le cadre" />
+                </StackPanel>
+
+                <TextBlock
+                    Margin="0,4,0,0"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Text="Rotation (°)" />
+                <!--  Rotation : champ + curseur, comme l'assistant de cadrage de NINA  -->
+                <Grid Margin="0,2,0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="48" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox
+                        x:Name="RotationBox"
+                        Grid.Column="0"
+                        VerticalContentAlignment="Center"
+                        Text="0"
+                        TextChanged="Rotation_TextChanged" />
+                    <Slider
+                        x:Name="RotationSlider"
+                        Grid.Column="1"
+                        Margin="6,0,0,0"
+                        VerticalAlignment="Center"
+                        IsSnapToTickEnabled="True"
+                        Maximum="359"
+                        Minimum="0"
+                        SmallChange="1"
+                        LargeChange="10"
+                        TickFrequency="1"
+                        ValueChanged="RotationSlider_ValueChanged" />
+                </Grid>
+                <TextBlock
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Opacity="0.6"
+                    Text="Molette : zoom (le cadre reste sur l'objet). Maj + molette : zoom vers le curseur. Ctrl + molette : rotation ±1°, Ctrl + Maj + molette : ±10°."
+                    TextWrapping="Wrap" />
+
+                <!--  Mosaïque : compteurs « — n + », comme dans l'assistant de cadrage de NINA  -->
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource PrimaryBrush}" Text="Panneaux horiz." />
+                    <Button Grid.Column="1" Height="24" Padding="0" Click="Stepper_Click" Content="—" Tag="MosaicHBox:-1" />
+                    <TextBox
+                        x:Name="MosaicHBox"
+                        Grid.Column="2"
+                        Margin="2,0"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        TextChanged="Mosaic_TextChanged" />
+                    <Button Grid.Column="3" Height="24" Padding="0" Click="Stepper_Click" Content="+" Tag="MosaicHBox:1" />
+                </Grid>
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource PrimaryBrush}" Text="Panneaux vert." />
+                    <Button Grid.Column="1" Height="24" Padding="0" Click="Stepper_Click" Content="—" Tag="MosaicVBox:-1" />
+                    <TextBox
+                        x:Name="MosaicVBox"
+                        Grid.Column="2"
+                        Margin="2,0"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        TextChanged="Mosaic_TextChanged" />
+                    <Button Grid.Column="3" Height="24" Padding="0" Click="Stepper_Click" Content="+" Tag="MosaicVBox:1" />
+                </Grid>
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="110" />
+                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="28" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource PrimaryBrush}" Text="Recouvrement" />
+                    <Button Grid.Column="1" Height="24" Padding="0" Click="Stepper_Click" Content="—" Tag="MosaicOverlapBox:-5" />
+                    <TextBox
+                        x:Name="MosaicOverlapBox"
+                        Grid.Column="2"
+                        Margin="2,0"
+                        HorizontalContentAlignment="Center"
+                        VerticalContentAlignment="Center"
+                        TextChanged="Mosaic_TextChanged" />
+                    <Button Grid.Column="3" Height="24" Padding="0" Click="Stepper_Click" Content="+" Tag="MosaicOverlapBox:5" />
+                    <TextBlock Grid.Column="4" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryBrush}" Text="%" />
+                </Grid>
+
+                <Button
+                    Height="28"
+                    Margin="0,8,0,0"
+                    Click="ZoomFrame_Click"
+                    Content="Zoomer sur le cadre" />
+
+                <Separator Margin="0,12,0,10" />
+
+                <TextBlock
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Text="Monture" />
+                <TextBlock
+                    x:Name="MountStatus"
+                    Margin="0,4,0,0"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Opacity="0.85"
+                    Text="Non connectée."
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    Margin="0,4,0,0"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Opacity="0.6"
+                    Text="Clic droit sur la carte : pointer, pointer et centrer, ajouter à la séquence. Clic droit dans le cadre : agit sur le cadre entier (centre et rotation)."
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="ActionStatus"
+                    Margin="0,4,0,0"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    TextWrapping="Wrap" />
+
+                <Separator Margin="0,12,0,10" />
+
+                <TextBlock
+                    FontWeight="Bold"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Text="Assistant de cadrage de NINA" />
+                <Button
+                    x:Name="SendButton"
+                    Height="28"
+                    Margin="0,6,0,0"
+                    Click="SendToNina_Click"
+                    Content="Envoyer au cadrage NINA"
+                    ToolTip="Même effet que le bouton Import du cadrage : centre du cadre, rotation et nom de la sélection" />
+                <Button
+                    Height="28"
+                    Margin="0,6,0,0"
+                    Click="FetchFromNina_Click"
+                    Content="Reprendre la cible du cadrage NINA"
+                    ToolTip="Centre Planitario sur la cible et la rotation actuelles de l'assistant de cadrage" />
+                <TextBlock
+                    x:Name="NinaSyncText"
+                    Margin="0,6,0,0"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Opacity="0.7"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    x:Name="LastImportText"
+                    Margin="0,6,0,0"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    Opacity="0.85"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <!--  Barre d'état  -->
+        <Border
+            Grid.Row="1"
+            Grid.ColumnSpan="2"
+            Padding="8,4"
+            Background="{DynamicResource SecondaryBackgroundBrush}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock
+                    x:Name="ViewStatus"
+                    Grid.Column="0"
+                    Foreground="{DynamicResource PrimaryBrush}" />
+                <TextBlock
+                    x:Name="CursorStatus"
+                    Grid.Column="1"
+                    Margin="20,0"
+                    Foreground="{DynamicResource PrimaryBrush}" />
+                <!--  Date et heure affichées : réelles ou simulées  -->
+                <StackPanel
+                    Grid.Column="2"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal">
+                    <StackPanel.Resources>
+                        <!--  Boutons-icônes de taille fixe, bien séparés  -->
+                        <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Setter Property="Width" Value="30" />
+                            <Setter Property="Height" Value="24" />
+                            <Setter Property="Margin" Value="2,0" />
+                            <Setter Property="Padding" Value="0" />
+                        </Style>
+                        <Style x:Key="IconPath" TargetType="Path">
+                            <Setter Property="Width" Value="16" />
+                            <Setter Property="Height" Value="16" />
+                            <Setter Property="Stretch" Value="Uniform" />
+                            <Setter Property="Stroke" Value="{DynamicResource PrimaryBrush}" />
+                            <Setter Property="StrokeThickness" Value="1.6" />
+                            <Setter Property="StrokeStartLineCap" Value="Round" />
+                            <Setter Property="StrokeEndLineCap" Value="Round" />
+                            <Setter Property="StrokeLineJoin" Value="Round" />
+                        </Style>
+                    </StackPanel.Resources>
+
+                    <!--  Raccourcis vers les outils  -->
+                    <Button Click="ToolSelection_Click" Style="{StaticResource IconButton}" ToolTip="Sélection d'objets">
+                        <Path Data="M6,3 H15 M6,8 H15 M6,13 H15 M1.5,3 H2.5 M1.5,8 H2.5 M1.5,13 H2.5" Style="{StaticResource IconPath}" />
+                    </Button>
+                    <Button Click="ToolFraming_Click" Style="{StaticResource IconButton}" ToolTip="Cadrage (courbe de hauteur et aperçu)">
+                        <Path Data="M1,3 H15 V13 H1 Z M3,11 Q8,1.5 13,11" Style="{StaticResource IconPath}" />
+                    </Button>
+                    <Button Click="ToolScope_Click" Style="{StaticResource IconButton}" ToolTip="Contrôle télescope (ouvrir / fermer)">
+                        <Grid>
+                            <Path Data="M8,1 L5.5,4 H10.5 Z M8,15 L5.5,12 H10.5 Z M1,8 L4,5.5 V10.5 Z M15,8 L12,5.5 V10.5 Z M7,8 A1,1 0 1 0 9,8 A1,1 0 1 0 7,8" Style="{StaticResource IconPath}" />
+                            <!--  Trait sous l'icône : fenêtre ouverte  -->
+                            <Rectangle
+                                x:Name="ScopeOpenMark"
+                                Height="2"
+                                Margin="0,0,0,-4"
+                                VerticalAlignment="Bottom"
+                                Fill="{DynamicResource PrimaryBrush}"
+                                Visibility="Collapsed" />
+                        </Grid>
+                    </Button>
+                    <Button Click="ToolSlewCenter_Click" Style="{StaticResource IconButton}" ToolTip="Pointer et centrer sur l'objet sélectionné (rotation du cadre)">
+                        <Path Data="M8,1 V4.5 M8,11.5 V15 M1,8 H4.5 M11.5,8 H15 M8,4.5 A3.5,3.5 0 1 0 8,11.5 A3.5,3.5 0 1 0 8,4.5" Style="{StaticResource IconPath}" />
+                    </Button>
+                    <Button Click="ToolCameraAdjust_Click" Style="{StaticResource IconButton}" ToolTip="Ajuster la caméra (rotation par rapport au cadre)">
+                        <Path Data="M3,5.5 H5.5 L6.5,4 H9.5 L10.5,5.5 H13 V12 H3 Z M8,6.8 A2.1,2.1 0 1 0 8.01,6.8 Z M14.5,3.5 A3.5,3.5 0 0 0 11,1 M11,1 L12,0.2 M11,1 L12.2,1.8" Style="{StaticResource IconPath}" />
+                    </Button>
+                    <Button Click="ToolWeather_Click" Style="{StaticResource IconButton}" ToolTip="Météo de la nuit (prévision Open-Meteo)">
+                        <Path Data="M4.5,13 H12 A3,3 0 0 0 12,7 A4,4 0 0 0 4.6,8.1 A2.5,2.5 0 0 0 4.5,13 Z" Style="{StaticResource IconPath}" />
+                    </Button>
+                    <Border Width="1" Height="18" Margin="8,0,14,0" Background="{DynamicResource BorderBrush}" />
+
+                    <!--  Phase de la Lune à l'instant affiché  -->
+                    <TextBlock
+                        x:Name="MoonStatus"
+                        Margin="0,0,14,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource PrimaryBrush}" />
+                    <TextBlock
+                        x:Name="SimulatedLabel"
+                        Margin="0,0,8,0"
+                        VerticalAlignment="Center"
+                        Foreground="Orange"
+                        Text="Heure simulée"
+                        Visibility="Collapsed" />
+
+                    <!--  Date et heure (modifiable) + calendrier  -->
+                    <TextBox
+                        x:Name="TimeBox"
+                        Width="125"
+                        VerticalAlignment="Center"
+                        KeyDown="TimeBox_KeyDown"
+                        LostFocus="TimeBox_LostFocus"
+                        ToolTip="Date et heure locales (jj/mm/aaaa hh:mm), puis Entrée" />
+                    <Button
+                        x:Name="CalendarButton"
+                        Click="CalendarButton_Click"
+                        Style="{StaticResource IconButton}"
+                        ToolTip="Choisir la date">
+                        <Path Data="M2,4 H14 V14 H2 Z M2,7 H14 M5,2 V5 M11,2 V5" Style="{StaticResource IconPath}" />
+                    </Button>
+                    <Popup
+                        x:Name="CalendarPopup"
+                        AllowsTransparency="True"
+                        Placement="Top"
+                        PlacementTarget="{Binding ElementName=CalendarButton}"
+                        StaysOpen="False">
+                        <!--  Calendrier dessiné aux couleurs de NINA (rempli dans le code)  -->
+                        <Border
+                            x:Name="CalendarHost"
+                            Padding="8"
+                            Background="{DynamicResource SecondaryBackgroundBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="3" />
+                    </Popup>
+
+                    <Border Width="1" Margin="8,2" Background="{DynamicResource BorderBrush}" />
+
+                    <!--  Pas de temps : double chevron = 1 heure, simple = 10 minutes  -->
+                    <Button Click="TimeStep_Click" Style="{StaticResource IconButton}" Tag="-1440" ToolTip="Reculer d'un jour">
+                        <Path Data="M7,3 L2,8 L7,13 M11,3 L6,8 L11,13 M15,3 L10,8 L15,13" Style="{StaticResource IconPath}" />
+                    </Button>
+                    <Button Click="TimeStep_Click" Style="{StaticResource IconButton}" Tag="-60" ToolTip="Reculer d'une heure">
+                        <Path Data="M9,3 L4,8 L9,13 M14,3 L9,8 L14,13" Style="{StaticResource IconPath}" />
+                    </Button>
+                    <Button Click="TimeStep_Click" Style="{StaticResource IconButton}" Tag="-10" ToolTip="Reculer de 10 minutes">
+                        <Path Data="M11,3 L6,8 L11,13" Style="{StaticResource IconPath}" />
+                    </Button>
+                    <Button Click="TimeStep_Click" Style="{StaticResource IconButton}" Tag="10" ToolTip="Avancer de 10 minutes">
+                        <Path Data="M5,3 L10,8 L5,13" Style="{StaticResource IconPath}" />
+                    </Button>
+                    <Button Click="TimeStep_Click" Style="{StaticResource IconButton}" Tag="60" ToolTip="Avancer d'une heure">
+                        <Path Data="M2,3 L7,8 L2,13 M7,3 L12,8 L7,13" Style="{StaticResource IconPath}" />
+                    </Button>
+                    <Button Click="TimeStep_Click" Style="{StaticResource IconButton}" Tag="1440" ToolTip="Avancer d'un jour">
+                        <Path Data="M1,3 L6,8 L1,13 M5,3 L10,8 L5,13 M9,3 L14,8 L9,13" Style="{StaticResource IconPath}" />
+                    </Button>
+
+                    <Border Width="1" Margin="8,2" Background="{DynamicResource BorderBrush}" />
+
+                    <!--  Cette nuit (lune) et heure actuelle (horloge)  -->
+                    <Button Click="Tonight_Click" Style="{StaticResource IconButton}" ToolTip="Cette nuit : milieu de la nuit astronomique à venir">
+                        <Path
+                            Data="M10,1.5 A6.5,6.5 0 1 0 14.5,11 A5,5 0 1 1 10,1.5 Z"
+                            Fill="{DynamicResource PrimaryBrush}"
+                            Style="{StaticResource IconPath}" />
+                    </Button>
+                    <Button Click="Now_Click" Style="{StaticResource IconButton}" ToolTip="Actuel : revenir à l'heure réelle">
+                        <Path Data="M8,1 A7,7 0 1 1 7.99,1 Z M8,4 V8 L11,10" Style="{StaticResource IconPath}" />
+                    </Button>
+
+                    <TextBlock
+                        x:Name="TimeStatus"
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource PrimaryBrush}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+    </DockPanel>
+</Window>

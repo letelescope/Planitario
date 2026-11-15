@@ -1,0 +1,226 @@
+﻿<Window
+    x:Class="Planitario.Views.WeatherWindow"
+    xmlns:local="clr-namespace:Planitario.Views"
+    xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Météo de la nuit"
+    Width="1000"
+    Height="800"
+    MinWidth="620"
+    MinHeight="520"
+    Background="{DynamicResource BackgroundBrush}"
+    WindowStartupLocation="CenterOwner">
+
+    <!--  Même barre de titre que la fenêtre Planitario, aux couleurs de NINA  -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome
+            CaptionHeight="30"
+            CornerRadius="0"
+            GlassFrameThickness="0"
+            ResizeBorderThickness="6"
+            UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <DockPanel Background="{DynamicResource SecondaryBackgroundBrush}">
+        <Grid Height="30" DockPanel.Dock="Top">
+            <StackPanel
+                Margin="8,0,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+                <Path
+                    Width="16"
+                    Height="16"
+                    Data="{DynamicResource PuzzlePieceSVG}"
+                    Fill="{DynamicResource ButtonForegroundDisabledBrush}"
+                    Stretch="Uniform" />
+                <TextBlock
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource ButtonForegroundDisabledBrush}"
+                    Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </StackPanel>
+            <Button
+                Width="45"
+                HorizontalAlignment="Right"
+                Click="Close_Click"
+                Style="{DynamicResource CloseWindowButton}"
+                WindowChrome.IsHitTestVisibleInChrome="True">
+                <Path
+                    Margin="10"
+                    Data="{DynamicResource CancelSVG}"
+                    Stretch="Uniform"
+                    Style="{DynamicResource WindowCloseButtonPath}"
+                    UseLayoutRounding="True" />
+            </Button>
+        </Grid>
+
+        <Border Margin="10" Padding="12,8,24,8" Background="{DynamicResource BackgroundBrush}">
+            <TabControl x:Name="Tabs" SelectionChanged="Tabs_SelectionChanged">
+                <TabItem Header="Prévision">
+                        <Grid>
+                            <Grid.Resources>
+                                <Style x:Key="Lbl" TargetType="TextBlock">
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+                                </Style>
+                            </Grid.Resources>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!--  Nuit affichée, modèle, actualisation  -->
+                            <DockPanel Grid.Row="0" Margin="0,0,0,6">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <TextBlock Margin="0,0,6,0" Style="{StaticResource Lbl}" Text="Modèle" />
+                                    <ComboBox x:Name="ModelBox" Width="220" VerticalContentAlignment="Center" SelectionChanged="ModelBox_SelectionChanged" />
+                                    <Button Height="26" Margin="10,0,0,0" Padding="10,0" Click="Refresh_Click" Content="Actualiser" ToolTip="Télécharger une nouvelle prévision (internet nécessaire)" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Width="28" Height="26" Padding="0" Click="PrevNight_Click" Content="◀" ToolTip="Nuit précédente" />
+                                    <TextBlock x:Name="NightText" MinWidth="230" Margin="10,0" FontSize="14" FontWeight="SemiBold" Style="{StaticResource Lbl}" TextAlignment="Center" />
+                                    <Button Width="28" Height="26" Padding="0" Click="NextNight_Click" Content="▶" ToolTip="Nuit suivante" />
+                                </StackPanel>
+                            </DockPanel>
+
+                            <TextBlock x:Name="SourceText" Grid.Row="1" Margin="0,0,0,10" Opacity="0.8" Style="{StaticResource Lbl}" TextWrapping="Wrap" />
+
+                            <local:WeatherChart x:Name="Chart" Grid.Row="2" />
+
+                            <TextBlock x:Name="HoverText" Grid.Row="3" MinHeight="18" Margin="0,8,0,0" Style="{StaticResource Lbl}" TextWrapping="Wrap" />
+
+                            <TextBlock x:Name="SummaryText" Grid.Row="4" Margin="0,8,0,0" FontSize="13" Style="{StaticResource Lbl}" TextWrapping="Wrap" />
+
+                            <!--  Légende et attribution (exigée par Open-Meteo)  -->
+                            <DockPanel Grid.Row="6" Margin="0,10,0,0">
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Lbl}">
+                                    <Hyperlink NavigateUri="https://open-meteo.com/" RequestNavigate="Link_RequestNavigate">Weather data by Open-Meteo.com</Hyperlink>
+                        <Run Text=" · " />
+                        <Hyperlink NavigateUri="https://www.7timer.info/" RequestNavigate="Link_RequestNavigate">7Timer!</Hyperlink>
+                                </TextBlock>
+                                <TextBlock Opacity="0.75" Style="{StaticResource Lbl}" TextWrapping="Wrap"
+                                           Text="Seeing et transparence : 7Timer! (modèle GFS, créneaux de 3 h ; vert = bon, rouge = mauvais). Nuages en % (bleu nuit = ciel clair). Trait vert : heure de nuit dégagée (total et couches sous 25 %). Cadre orange : total incohérent avec les couches. Pluie en % si le modèle la donne, sinon en mm. Écart rosée = température − point de rosée (rouge sous 2 °C : risque de buée). Vent en km/h." />
+                            </DockPanel>
+                        </Grid>
+                </TabItem>
+
+                <TabItem x:Name="SatelliteTab" Header="Satellite">
+                    <Grid Margin="0,10,0,0">
+                        <Grid.Resources>
+                            <Style x:Key="SLbl" TargetType="TextBlock">
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+                            </Style>
+                        </Grid.Resources>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="250" />
+                        </Grid.ColumnDefinitions>
+
+                        <!--  Image carrée centrée sur le lieu, avec un repère  -->
+                        <Viewbox Grid.Column="0" Stretch="Uniform" VerticalAlignment="Top">
+                            <Grid Width="640" Height="640" Background="#FF0A0E18">
+                                <Image x:Name="SatImage" RenderOptions.BitmapScalingMode="HighQuality" />
+                                <Image x:Name="RadarImage" Opacity="0.9" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                                <Path Data="M320,296 V312 M320,328 V344 M296,320 H312 M328,320 H344" Stroke="#FFFF5050" StrokeThickness="2.5" />
+                                <Ellipse Width="10" Height="10" Stroke="#FFFF5050" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock x:Name="SatOverlayText" Margin="8,6" HorizontalAlignment="Left" VerticalAlignment="Top" FontSize="15" FontWeight="SemiBold" Foreground="White">
+                                    <TextBlock.Effect>
+                                        <DropShadowEffect BlurRadius="4" ShadowDepth="0" Opacity="1" Color="Black" />
+                                    </TextBlock.Effect>
+                                </TextBlock>
+                                <TextBlock Margin="8,4" HorizontalAlignment="Right" VerticalAlignment="Bottom" FontSize="12" Foreground="#CCFFFFFF" Text="© EUMETSAT (CC BY 4.0)" />
+                            </Grid>
+                        </Viewbox>
+
+                        <!--  Réglages et animation  -->
+                        <StackPanel Grid.Column="1" Margin="16,0,0,0">
+                            <TextBlock Margin="0,0,0,4" Style="{StaticResource SLbl}" Text="Image" />
+                            <ComboBox x:Name="SatLayerBox" SelectionChanged="SatOption_Changed" />
+                            <TextBlock Margin="0,10,0,4" Style="{StaticResource SLbl}" Text="Zone autour du lieu" />
+                            <ComboBox x:Name="SatZoomBox" SelectionChanged="SatOption_Changed" />
+                            <TextBlock Margin="0,10,0,4" Style="{StaticResource SLbl}" Text="Animation" />
+                            <ComboBox x:Name="SatSpanBox" SelectionChanged="SatOption_Changed" />
+                            <!--  L'interrupteur du thème NINA n'affiche pas son contenu : libellé à côté, cliquable  -->
+                            <StackPanel Margin="0,12,0,0" Orientation="Horizontal">
+                                <CheckBox x:Name="RadarBox" VerticalAlignment="Center" Checked="RadarBox_Changed" Unchecked="RadarBox_Changed"
+                                          ToolTip="Superpose les dernières images radar de précipitations (environ 2 h, toutes les 10 min) : RainViewer, usage personnel" />
+                                <TextBlock Margin="8,0,0,0" Cursor="Hand" MouseLeftButtonUp="RadarLabel_Click" Style="{StaticResource SLbl}" Text="Radar de pluie"
+                                           ToolTip="Superpose les dernières images radar de précipitations (environ 2 h, toutes les 10 min) : RainViewer, usage personnel" />
+                            </StackPanel>
+                            <TextBlock x:Name="RadarLink" Margin="0,4,0,0" Visibility="Collapsed" Style="{StaticResource SLbl}">
+                                <Hyperlink NavigateUri="https://www.rainviewer.com/" RequestNavigate="Link_RequestNavigate">Weather data by RainViewer</Hyperlink>
+                            </TextBlock>
+                            <Button Height="30" Margin="0,14,0,0" Click="SatRefresh_Click" Content="Actualiser" ToolTip="Télécharger les dernières images (internet nécessaire)" />
+
+                            <StackPanel Margin="0,18,0,0" Orientation="Horizontal">
+                                <Button x:Name="SatPlayButton" Width="80" Height="28" Padding="0" Click="SatPlay_Click" Content="Lecture" ToolTip="Lire / mettre en pause l'animation" />
+                                <Button Width="34" Height="28" Margin="6,0,0,0" Padding="0" Click="SatPrev_Click" Content="◀" ToolTip="Image précédente" />
+                                <Button Width="34" Height="28" Margin="4,0,0,0" Padding="0" Click="SatNext_Click" Content="▶" ToolTip="Image suivante" />
+                            </StackPanel>
+                            <Slider x:Name="SatSlider" Margin="0,10,0,0" IsSnapToTickEnabled="True" Minimum="0" TickFrequency="1" ValueChanged="SatSlider_ValueChanged" />
+                            <TextBlock x:Name="SatTimeText" Margin="0,6,0,0" FontSize="14" FontWeight="SemiBold" Style="{StaticResource SLbl}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="SatStatusText" Margin="0,10,0,0" Opacity="0.8" Style="{StaticResource SLbl}" TextWrapping="Wrap" />
+                            <TextBlock Margin="0,14,0,0" Opacity="0.75" Style="{StaticResource SLbl}" TextWrapping="Wrap"
+                                       Text="En infrarouge, les nuages apparaissent en blanc ou gris clair, de jour comme de nuit ; plus ils sont froids (hauts), plus ils sont blancs. Croix rouge : lieu d'observation. Les images arrivent avec environ 30 minutes de retard." />
+                            <TextBlock Margin="0,10,0,0" Style="{StaticResource SLbl}">
+                                <Hyperlink NavigateUri="https://view.eumetsat.int/" RequestNavigate="Link_RequestNavigate">EUMETView (EUMETSAT)</Hyperlink>
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <TabItem x:Name="MeteoblueTab" Header="meteoblue">
+                    <Grid Margin="0,10,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal">
+                            <Button Height="28" Padding="12,0" Click="MbConfigure_Click" Content="Configurer le widget…" ToolTip="Coller le code d'intégration d'un widget meteoblue (Astronomie, Cartes…)" />
+                            <Button Height="28" Margin="8,0,0,0" Padding="12,0" Click="MbReload_Click" Content="Recharger" />
+                            <TextBlock Margin="16,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryBrush}">
+                                <Hyperlink NavigateUri="https://www.meteoblue.com/en/weather/outdoorsports/seeing" RequestNavigate="Link_RequestNavigate">Astronomy Seeing sur meteoblue.com</Hyperlink>
+                            </TextBlock>
+                        </StackPanel>
+
+                        <!--  Saisie du code d'intégration (masquée une fois enregistré)  -->
+                        <Border x:Name="MbSetupPanel" Grid.Row="1" Margin="0,10,0,0" Padding="10" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Foreground="{DynamicResource PrimaryBrush}" TextWrapping="Wrap">
+                                    <Run Text="1. Connecte-toi sur meteoblue, puis ouvre le" />
+                                    <Hyperlink NavigateUri="https://www.meteoblue.com/en/weather/widget/setupseeing" RequestNavigate="Link_RequestNavigate">configurateur du widget Astronomie</Hyperlink>
+                                    <Run Text="(ou celui du" />
+                                    <Hyperlink NavigateUri="https://www.meteoblue.com/en/weather/widget/setupmap" RequestNavigate="Link_RequestNavigate">widget Cartes</Hyperlink>
+                                    <Run Text=")." />
+                                    <LineBreak />
+                                    <Run Text="2. Choisis ton lieu et tes options, copie le code HTML proposé et colle-le ci-dessous (plusieurs widgets possibles, l'un sous l'autre)." />
+                                </TextBlock>
+                                <TextBox x:Name="MbCodeBox" Height="110" Margin="0,8,0,0" AcceptsReturn="True" FontFamily="Consolas" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+                                <StackPanel Margin="0,8,0,0" HorizontalAlignment="Right" Orientation="Horizontal">
+                                    <Button Width="110" Height="28" Click="MbSave_Click" Content="Enregistrer" />
+                                    <Button Width="110" Height="28" Margin="8,0,0,0" Click="MbCancel_Click" Content="Annuler" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Grid.Row="2" Margin="0,10,0,0">
+                            <TextBlock x:Name="MbEmptyText" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryBrush}" TextAlignment="Center" TextWrapping="Wrap"
+                                       Text="Aucun widget meteoblue enregistré. Clique sur « Configurer le widget… »." />
+                            <wv2:WebView2 x:Name="MbWeb" Visibility="Collapsed" />
+                        </Grid>
+                    </Grid>
+                </TabItem>
+            </TabControl>
+        </Border>
+    </DockPanel>
+</Window>

@@ -1,0 +1,248 @@
+<Window
+    x:Class="Planitario.Views.AltitudeChartWindow"
+    xmlns:local="clr-namespace:Planitario.Views"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Cadrage"
+    Width="980"
+    Height="900"
+    MinWidth="520"
+    MinHeight="560"
+    Background="{DynamicResource BackgroundBrush}"
+    WindowStartupLocation="CenterOwner">
+
+    <!--  Même barre de titre que la fenêtre Planitario, aux couleurs de NINA  -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome
+            CaptionHeight="30"
+            CornerRadius="0"
+            GlassFrameThickness="0"
+            ResizeBorderThickness="6"
+            UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <DockPanel Background="{DynamicResource SecondaryBackgroundBrush}">
+        <Grid Height="30" DockPanel.Dock="Top">
+            <StackPanel
+                Margin="8,0,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+                <Path
+                    Width="16"
+                    Height="16"
+                    Data="{DynamicResource PuzzlePieceSVG}"
+                    Fill="{DynamicResource ButtonForegroundDisabledBrush}"
+                    Stretch="Uniform" />
+                <TextBlock
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource ButtonForegroundDisabledBrush}"
+                    Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </StackPanel>
+            <Button
+                Width="45"
+                HorizontalAlignment="Right"
+                Click="Close_Click"
+                Style="{DynamicResource CloseWindowButton}"
+                WindowChrome.IsHitTestVisibleInChrome="True">
+                <Path
+                    Margin="10"
+                    Data="{DynamicResource CancelSVG}"
+                    Stretch="Uniform"
+                    Style="{DynamicResource WindowCloseButtonPath}"
+                    UseLayoutRounding="True" />
+            </Button>
+        </Grid>
+
+        <!--  Marge intérieure : rien ne touche le bord de la fenêtre  -->
+        <Border Margin="10" Padding="12,8,24,8" Background="{DynamicResource BackgroundBrush}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" MinHeight="200" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!--  Objet, réglages et résumé  -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                <DockPanel>
+                    <StackPanel Margin="0,0,4,0" DockPanel.Dock="Right" Orientation="Horizontal">
+                        <TextBlock
+                            Margin="0,0,6,0"
+                            VerticalAlignment="Center"
+                            Foreground="{DynamicResource PrimaryBrush}"
+                            Text="Hauteur min." />
+                        <TextBox
+                            x:Name="MinAltBox"
+                            Width="40"
+                            VerticalContentAlignment="Center"
+                            KeyDown="MinAltBox_KeyDown"
+                            LostFocus="MinAltBox_LostFocus"
+                            Text="30" />
+                        <TextBlock
+                            Margin="3,0,16,0"
+                            VerticalAlignment="Center"
+                            Foreground="{DynamicResource PrimaryBrush}"
+                            Text="°" />
+                        <CheckBox
+                            x:Name="MoonBox"
+                            VerticalAlignment="Center"
+                            Click="Option_Changed"
+                            IsChecked="True" />
+                        <TextBlock
+                            Margin="6,0,0,0"
+                            VerticalAlignment="Center"
+                            Foreground="{DynamicResource PrimaryBrush}"
+                            Text="Lune" />
+                    </StackPanel>
+                    <TextBlock
+                        x:Name="ObjectText"
+                        VerticalAlignment="Center"
+                        FontSize="16"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource PrimaryBrush}"
+                        TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+                <TextBlock
+                    x:Name="SummaryText"
+                    Margin="0,6,0,0"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!--  Graphique  -->
+            <Border
+                Grid.Row="1"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1">
+                <local:AltitudeChart x:Name="Chart" />
+            </Border>
+
+            <!--  Instant survolé  -->
+            <TextBlock
+                x:Name="HoverText"
+                Grid.Row="2"
+                Height="18"
+                Margin="0,6,0,0"
+                Foreground="{DynamicResource PrimaryBrush}" />
+
+            <!--  Aperçu du champ de la caméra (cache Sky Survey hors ligne de NINA), rotation comprise  -->
+            <Border
+                Grid.Row="3"
+                Margin="0,8,0,0"
+                Padding="6"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1">
+                <DockPanel>
+                    <!--  Réglages du cadre, les mêmes que dans la fenêtre principale (synchronisés dans les deux sens)  -->
+                    <StackPanel
+                        Width="250"
+                        Margin="16,0,4,0"
+                        DockPanel.Dock="Right">
+                        <StackPanel.Resources>
+                            <Style x:Key="Lbl" TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+                                <Setter Property="VerticalAlignment" Value="Center" />
+                            </Style>
+                        </StackPanel.Resources>
+                        <TextBlock FontWeight="Bold" Style="{StaticResource Lbl}" Text="Cadre caméra" />
+                        <TextBlock Margin="0,8,0,2" Style="{StaticResource Lbl}" Text="Rotation (°)" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="48" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox
+                                x:Name="RotationBox"
+                                VerticalContentAlignment="Center"
+                                KeyDown="RotationBox_KeyDown"
+                                LostFocus="RotationBox_LostFocus"
+                                Text="0" />
+                            <Slider
+                                x:Name="RotationSlider"
+                                Grid.Column="1"
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center"
+                                IsSnapToTickEnabled="True"
+                                LargeChange="10"
+                                Maximum="359"
+                                Minimum="0"
+                                SmallChange="1"
+                                TickFrequency="1"
+                                ValueChanged="RotationSlider_ValueChanged" />
+                        </Grid>
+
+                        <Grid Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="28" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="28" />
+                                <ColumnDefinition Width="18" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="30" />
+                                <RowDefinition Height="30" />
+                                <RowDefinition Height="30" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Style="{StaticResource Lbl}" Text="Panneaux horiz." />
+                            <Button Grid.Row="0" Grid.Column="1" Height="24" Padding="0" Click="Stepper_Click" Content="—" Tag="H:-1" />
+                            <TextBlock x:Name="MosaicHText" Grid.Row="0" Grid.Column="2" HorizontalAlignment="Center" Style="{StaticResource Lbl}" Text="1" />
+                            <Button Grid.Row="0" Grid.Column="3" Height="24" Padding="0" Click="Stepper_Click" Content="+" Tag="H:1" />
+
+                            <TextBlock Grid.Row="1" Style="{StaticResource Lbl}" Text="Panneaux vert." />
+                            <Button Grid.Row="1" Grid.Column="1" Height="24" Padding="0" Click="Stepper_Click" Content="—" Tag="V:-1" />
+                            <TextBlock x:Name="MosaicVText" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Center" Style="{StaticResource Lbl}" Text="1" />
+                            <Button Grid.Row="1" Grid.Column="3" Height="24" Padding="0" Click="Stepper_Click" Content="+" Tag="V:1" />
+
+                            <TextBlock Grid.Row="2" Style="{StaticResource Lbl}" Text="Recouvrement" />
+                            <Button Grid.Row="2" Grid.Column="1" Height="24" Padding="0" Click="Stepper_Click" Content="—" Tag="O:-5" />
+                            <TextBlock x:Name="MosaicOText" Grid.Row="2" Grid.Column="2" HorizontalAlignment="Center" Style="{StaticResource Lbl}" Text="20" />
+                            <Button Grid.Row="2" Grid.Column="3" Height="24" Padding="0" Click="Stepper_Click" Content="+" Tag="O:5" />
+                            <TextBlock Grid.Row="2" Grid.Column="4" Margin="4,0,0,0" Style="{StaticResource Lbl}" Text="%" />
+                        </Grid>
+                        <Button
+                            Height="32"
+                            Margin="0,12,0,0"
+                            Click="SlewCenter_Click"
+                            Content="Pointer et centrer"
+                            ToolTip="Pointe la monture sur le centre du cadre et centre par astrométrie (rotation comprise si un rotateur est connecté côté NINA)" />
+                        <TextBlock
+                            x:Name="ActionText"
+                            Margin="0,4,0,0"
+                            Style="{StaticResource Lbl}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Margin="0,10,0,0"
+                            Opacity="0.6"
+                            Style="{StaticResource Lbl}"
+                            Text="Glisser l'aperçu avec le bouton gauche déplace le cadre. Mêmes réglages que dans la fenêtre principale : ils sont transmis au cadre de Planitario et à l'assistant de cadrage de NINA."
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <TextBlock
+                        x:Name="PreviewText"
+                        Margin="0,4,0,0"
+                        DockPanel.Dock="Bottom"
+                        Foreground="{DynamicResource PrimaryBrush}"
+                        Opacity="0.8"
+                        TextWrapping="Wrap" />
+                    <local:SkyPreviewView x:Name="Preview" Height="300" />
+                </DockPanel>
+            </Border>
+
+            <TextBlock
+                x:Name="FooterText"
+                Grid.Row="4"
+                Margin="0,4,0,0"
+                Foreground="{DynamicResource PrimaryBrush}"
+                Opacity="0.7"
+                TextWrapping="Wrap"
+                Text="Fond : jour, crépuscules civil, nautique et astronomique, puis nuit. Trait épais : objet au-dessus de la hauteur minimale et de l'horizon local (zone brune). Bande orange : retournement au méridien selon les réglages de NINA. Ligne verte : heure affichée dans Planitario. En bas : aperçu du champ de la caméra (rotation comprise) tiré du cache Sky Survey hors ligne de NINA, vide s'il n'y a pas d'image en cache. La courbe et l'aperçu suivent l'objet sélectionné, la date et la rotation choisies dans Planitario." />
+        </Grid>
+        </Border>
+    </DockPanel>
+</Window>

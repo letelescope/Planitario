@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- NINA 3.2 tourne sous .NET 8 -->
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <RootNamespace>Planitario</RootNamespace>
+    <AssemblyName>Planitario</AssemblyName>
+    <!-- Les métadonnées du plugin sont dans Properties\AssemblyInfo.cs -->
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Mets ici exactement la même version que dans le .csproj d'Internal Guider -->
+    <PackageReference Include="NINA.Plugin" Version="3.2.0.9001">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Catalogue Hipparcos (HYG v4.1, CC BY-SA 4.0), intégré à la DLL -->
+    <EmbeddedResource Include="Data\starcatalog.gz" LogicalName="Planitario.starcatalog.gz" WithCulture="false" />
+    <EmbeddedResource Include="Data\popularity.csv.gz" LogicalName="Planitario.popularity.csv.gz" WithCulture="false" />
+    <None Remove="Data\build_stars.py" />
+  </ItemGroup>
+
+  <!-- Copie automatique de la DLL dans le dossier des plugins NINA après compilation -->
+  <Target Name="CopyToNinaPlugins" AfterTargets="Build">
+    <PropertyGroup>
+      <NinaPluginDir>$(LOCALAPPDATA)\NINA\Plugins\3.0.0\Planitario</NinaPluginDir>
+    </PropertyGroup>
+    <MakeDir Directories="$(NinaPluginDir)" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(NinaPluginDir)" />
+  </Target>
+  <Target Name="VerifierCatalogue" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\Data\starcatalog.gz')"
+         Text="Catalogue introuvable : $(MSBuildProjectDirectory)\Data\starcatalog.gz" />
+    <Message Importance="high" Text="Catalogue trouvé : $(MSBuildProjectDirectory)\Data\starcatalog.gz" />
+  </Target>
+</Project>
