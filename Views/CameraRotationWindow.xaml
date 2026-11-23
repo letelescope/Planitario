@@ -81,10 +81,17 @@
                 <TextBlock x:Name="StatusText" Grid.Row="3" Margin="0,6,0,0" Opacity="0.8" Style="{StaticResource Lbl}" />
 
                 <StackPanel Grid.Row="4" Margin="0,10,0,0">
-                    <CheckBox x:Name="InvertBox" Checked="InvertBox_Changed" Unchecked="InvertBox_Changed"
-                              ToolTip="Si la caméra s'éloigne du cadre en suivant la flèche (renvoi coudé, miroir…), coche cette case">
-                        <TextBlock Style="{StaticResource Lbl}" Text="Inverser le sens de la flèche" />
-                    </CheckBox>
+                    <!--  Les interrupteurs du thème NINA n'affichent pas leur contenu : libellés à côté, cliquables  -->
+                    <StackPanel Orientation="Horizontal">
+                        <CheckBox x:Name="InvertBox" VerticalAlignment="Center" Checked="InvertBox_Changed" Unchecked="InvertBox_Changed"
+                                  ToolTip="Si la caméra s'éloigne du cadre en suivant la flèche (renvoi coudé, miroir…), active cet interrupteur" />
+                        <TextBlock Margin="8,0,0,0" Cursor="Hand" MouseLeftButtonUp="InvertLabel_Click" Style="{StaticResource Lbl}" Text="Inverser le sens de la flèche"
+                                   ToolTip="Si la caméra s'éloigne du cadre en suivant la flèche (renvoi coudé, miroir…), active cet interrupteur" />
+                    </StackPanel>
+                    <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                        <CheckBox x:Name="CalibrationBox" VerticalAlignment="Center" />
+                        <TextBlock x:Name="CalibrationLabel" Margin="8,0,0,0" Cursor="Hand" MouseLeftButtonUp="CalibrationLabel_Click" Style="{StaticResource Lbl}" Text="Mettre à jour la calibration du guidage" />
+                    </StackPanel>
                     <TextBlock Margin="0,6,0,0" Opacity="0.7" Style="{StaticResource Lbl}"
                                Text="Caméra vue de l'arrière, en regardant vers le ciel. Les poses utilisent les réglages d'astrométrie du profil NINA (durée, filtre, binning)." />
                 </StackPanel>

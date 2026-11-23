@@ -48,6 +48,7 @@ namespace Planitario.Views {
             Map.ContextRequested += (s, p) => ShowContextMenu(p);
 
             PlanitarioState.Instance.Changed += OnStateChanged;
+            PluginMessages.PianetaStarPointed += OnPianetaStarPointed;
 
             // Position du télescope : rafraîchie chaque seconde
             mountTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -80,6 +81,7 @@ namespace Planitario.Views {
                 Map.Display.Changed -= OnDisplayChanged;
                 if (PlanitarioPlugin.Current != null) PlanitarioPlugin.Current.Profile.HorizonChanged -= OnHorizonChanged;
                 PlanitarioState.Instance.Changed -= OnStateChanged;
+                PluginMessages.PianetaStarPointed -= OnPianetaStarPointed;
             };
         }
 
@@ -1012,6 +1014,9 @@ namespace Planitario.Views {
             var selection = new MenuItem { Header = "Sélection d'objets…" };
             selection.Click += (s, e) => OpenObjectSelection();
             tools.Items.Add(selection);
+            var collimation = new MenuItem { Header = "Étoiles de collimation…" };
+            collimation.Click += (s, e) => OpenCollimationStars();
+            tools.Items.Add(collimation);
             var chart = new MenuItem { Header = "Cadrage…" };
             chart.Click += (s, e) => OpenAltitudeChart();
             tools.Items.Add(chart);
@@ -1067,6 +1072,54 @@ namespace Planitario.Views {
             objectSelection.Show();
         }
 
+        private CollimationStarsWindow collimationStars;
+
+        /// <summary>
+        /// Outils > Étoiles de collimation (1.9.0) : étoiles brillantes et isolées pour collimater un Schmidt-Cassegrain
+        /// (une seule fenêtre à la fois). Les pointages sont annoncés à Pianeta, qui note l'étoile dans son journal.
+        /// </summary>
+        private void OpenCollimationStars() {
+            if (collimationStars != null) {
+                if (collimationStars.WindowState == WindowState.Minimized) collimationStars.WindowState = WindowState.Normal;
+                collimationStars.Activate();
+                return;
+            }
+            Action<SkySelection> select = sel => {
+                Map.SetSelection(sel);
+                SearchResult.Text = $"{sel.Name} sélectionnée.";
+            };
+            collimationStars = new CollimationStarsWindow(Map, select, PointCollimationStar) { Owner = this };
+            EventHandler<string> status = (s, text) => collimationStars?.ShowStatus(text);
+            ActionStatusChanged += status;
+            collimationStars.Closed += (s, e) => { ActionStatusChanged -= status; collimationStars = null; };
+            collimationStars.Show();
+        }
+
+        /// <summary>Pointer (ou pointer et centrer) une étoile de collimation : sélectionnée sur la carte, puis même action que le menu.</summary>
+        private void PointCollimationStar(CollimationCandidate c, SlewMode mode) {
+            if (c == null) return;
+            if (!NinaActions.TelescopeConnected) { SetActionStatus("Pointage : monture non connectée."); return; }
+            if (c.CatalogIndex >= 0) Map.SetSelection(SkySelection.FromStar(StarCatalog.Instance, c.CatalogIndex));
+            double rot = Map.FrameRotationDeg;
+            var target = new ActionTarget {
+                RaDeg = c.Star.RaDeg, DecDeg = c.Star.DecDeg, Rotation = rot, Name = c.ShortName, Description = c.Name
+            };
+            if (mode == SlewMode.Slew) {
+                RunAction("Pointage", NinaActions.SlewTo(target.RaDeg, target.DecDeg, target.Rotation, target.Name, SlewMode.Slew), () => RecenterOn(target));
+            } else {
+                RunCenterAction("Pointage et centrage", target, SlewMode.Center);
+            }
+        }
+
+        /// <summary>Pianeta a pointé une étoile de collimation : elle est sélectionnée et la vue la suit.</summary>
+        private void OnPianetaStarPointed(PianetaStar star) {
+            int i = CollimationStarsWindow.CatalogIndexOfHip(star.Hip);
+            if (i >= 0) Map.SelectAndCenter(SkySelection.FromStar(StarCatalog.Instance, i));
+            else if (!double.IsNaN(star.RaDeg) && !double.IsNaN(star.DecDeg))
+                Map.SelectAndCenter(SkySelection.FromPoint(star.Label, Vec3.FromSpherical(star.RaDeg * SkyMath.Deg, star.DecDeg * SkyMath.Deg)));
+            SetActionStatus($"Pianeta : {star.Label} {(star.Centered ? "pointée et centrée" : "pointée")} ({DateTime.Now:HH:mm:ss}).");
+        }
+
         private TelescopeControlWindow telescopeControl;
         private MenuItem scopeMenuItem;
 
@@ -1089,6 +1142,7 @@ namespace Planitario.Views {
 
         // Raccourcis de la barre du bas
         private void ToolSelection_Click(object sender, RoutedEventArgs e) => OpenObjectSelection();
+        private void ToolCollimation_Click(object sender, RoutedEventArgs e) => OpenCollimationStars();
         private void ToolFraming_Click(object sender, RoutedEventArgs e) => OpenAltitudeChart();
         private void ToolScope_Click(object sender, RoutedEventArgs e) => ToggleTelescopeControl();
         private void ToolWeather_Click(object sender, RoutedEventArgs e) => OpenWeather();

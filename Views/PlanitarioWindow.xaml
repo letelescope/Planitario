@@ -489,6 +489,9 @@
                     <Button Click="ToolSelection_Click" Style="{StaticResource IconButton}" ToolTip="Sélection d'objets">
                         <Path Data="M6,3 H15 M6,8 H15 M6,13 H15 M1.5,3 H2.5 M1.5,8 H2.5 M1.5,13 H2.5" Style="{StaticResource IconPath}" />
                     </Button>
+                    <Button Click="ToolCollimation_Click" Style="{StaticResource IconButton}" ToolTip="Étoiles de collimation (étoiles brillantes et isolées, lien avec Pianeta)">
+                        <Path Data="M8,1.5 L9.7,6.2 H14.6 L10.6,9.1 L12.1,13.9 L8,11 L3.9,13.9 L5.4,9.1 L1.4,6.2 H6.3 Z" Style="{StaticResource IconPath}" />
+                    </Button>
                     <Button Click="ToolFraming_Click" Style="{StaticResource IconButton}" ToolTip="Cadrage (courbe de hauteur et aperçu)">
                         <Path Data="M1,3 H15 V13 H1 Z M3,11 Q8,1.5 13,11" Style="{StaticResource IconPath}" />
                     </Button>

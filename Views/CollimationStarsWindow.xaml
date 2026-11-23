@@ -1,0 +1,162 @@
+﻿<Window
+    x:Class="Planitario.Views.CollimationStarsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Étoiles de collimation"
+    Width="900"
+    Height="560"
+    MinWidth="520"
+    MinHeight="300"
+    Background="{DynamicResource BackgroundBrush}"
+    WindowStartupLocation="CenterOwner">
+
+    <!--  Même barre de titre que la fenêtre Planitario, aux couleurs de NINA  -->
+    <WindowChrome.WindowChrome>
+        <WindowChrome
+            CaptionHeight="30"
+            CornerRadius="0"
+            GlassFrameThickness="0"
+            ResizeBorderThickness="6"
+            UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <DockPanel Background="{DynamicResource SecondaryBackgroundBrush}">
+        <Grid Height="30" DockPanel.Dock="Top">
+            <StackPanel
+                Margin="8,0,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Orientation="Horizontal">
+                <Path
+                    Width="16"
+                    Height="16"
+                    Data="{DynamicResource PuzzlePieceSVG}"
+                    Fill="{DynamicResource ButtonForegroundDisabledBrush}"
+                    Stretch="Uniform" />
+                <TextBlock
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource ButtonForegroundDisabledBrush}"
+                    Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}" />
+            </StackPanel>
+            <Button
+                Width="45"
+                HorizontalAlignment="Right"
+                Click="Close_Click"
+                Style="{DynamicResource CloseWindowButton}"
+                WindowChrome.IsHitTestVisibleInChrome="True">
+                <Path
+                    Margin="10"
+                    Data="{DynamicResource CancelSVG}"
+                    Stretch="Uniform"
+                    Style="{DynamicResource WindowCloseButtonPath}"
+                    UseLayoutRounding="True" />
+            </Button>
+        </Grid>
+
+        <Grid Margin="10" Background="{DynamicResource BackgroundBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!--  Réglages et conditions du calcul  -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,8">
+                <WrapPanel>
+                    <WrapPanel.Resources>
+                        <Style x:Key="Label" TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                            <Setter Property="Margin" Value="0,0,6,0" />
+                        </Style>
+                    </WrapPanel.Resources>
+                    <TextBlock Style="{StaticResource Label}" Text="Trier" />
+                    <ComboBox
+                        x:Name="SortBox"
+                        Width="170"
+                        VerticalContentAlignment="Center"
+                        SelectionChanged="Sort_Changed"
+                        ToolTip="Près du télescope : une étoile proche de la planète à imager garde le miroir dans la même position. Les plus hautes : moins de turbulence. Près du méridien : pas de retournement de la monture pendant le réglage" />
+                    <TextBlock Style="{StaticResource Label}" Margin="18,0,6,0" Text="Hauteur min." />
+                    <TextBox
+                        x:Name="MinAltBox"
+                        Width="40"
+                        VerticalContentAlignment="Center"
+                        KeyDown="MinAlt_KeyDown"
+                        LostFocus="MinAlt_LostFocus"
+                        Text="40" />
+                    <TextBlock Style="{StaticResource Label}" Margin="3,0,18,0" Text="°" />
+                </WrapPanel>
+                <DockPanel Margin="0,8,0,0">
+                    <Button
+                        Width="110"
+                        Height="28"
+                        Click="Refresh_Click"
+                        Content="Recalculer"
+                        DockPanel.Dock="Right" />
+                    <TextBlock
+                        x:Name="ConditionsText"
+                        Margin="0,0,10,0"
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource PrimaryBrush}"
+                        TextWrapping="Wrap" />
+                </DockPanel>
+            </StackPanel>
+
+            <!--  Tableau : un clic sélectionne l'étoile dans le planétarium  -->
+            <ListView
+                x:Name="ResultList"
+                Grid.Row="1"
+                MouseDoubleClick="ResultList_DoubleClick"
+                PreviewMouseLeftButtonUp="ResultList_Click"
+                SelectionMode="Single"
+                ToolTip="Clic : sélectionner l'étoile sur la carte. Double clic : pointer et centrer">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Width="210" DisplayMemberBinding="{Binding Name}" Header="Étoile" />
+                        <GridViewColumn Width="70" DisplayMemberBinding="{Binding MagText}" Header="Magnitude" />
+                        <GridViewColumn Width="70" DisplayMemberBinding="{Binding AltText}" Header="Hauteur" />
+                        <GridViewColumn Width="80" DisplayMemberBinding="{Binding DirectionText}" Header="Direction" />
+                        <GridViewColumn Width="190" DisplayMemberBinding="{Binding MeridianText}" Header="Méridien" />
+                        <GridViewColumn Width="120" DisplayMemberBinding="{Binding ScopeText}" Header="Télescope" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+
+            <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                <Button
+                    Height="28"
+                    Padding="12,0"
+                    Click="PointCenter_Click"
+                    Content="Pointer et centrer"
+                    DockPanel.Dock="Left"
+                    ToolTip="Pointage puis astrométrie avec la caméra de NINA (comme « Pointer et centrer » de la carte). Pianeta, s'il est ouvert, met son aperçu en pause et note l'étoile dans son journal" />
+                <Button
+                    Height="28"
+                    Margin="8,0,0,0"
+                    Padding="12,0"
+                    Click="Point_Click"
+                    Content="Pointer"
+                    DockPanel.Dock="Left"
+                    ToolTip="Pointage seul, sans astrométrie" />
+                <TextBlock
+                    x:Name="StatusText"
+                    Margin="12,0,0,0"
+                    VerticalAlignment="Center"
+                    Foreground="{DynamicResource PrimaryBrush}"
+                    TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+
+            <TextBlock
+                x:Name="FooterText"
+                Grid.Row="3"
+                Margin="0,8,0,0"
+                Foreground="{DynamicResource PrimaryBrush}"
+                Opacity="0.7"
+                TextWrapping="Wrap"
+                Text="Étoiles de magnitude 3 au plus, isolées : les doubles serrées (Castor, Algieba, Mizar, Izar, Antarès…) et les grandes variables sont écartées, la même liste que dans Pianeta. Pour un Schmidt-Cassegrain, une étoile assez haute et proche de l'objet à imager (le miroir bouge un peu avec l'orientation du tube). La liste suit l'heure de la carte (heure simulée comprise) et se recalcule toutes les 30 s." />
+        </Grid>
+    </DockPanel>
+</Window>

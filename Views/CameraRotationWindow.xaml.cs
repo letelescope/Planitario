@@ -1,10 +1,11 @@
-using NINA.Core.Utility;
+﻿using NINA.Core.Utility;
 using Planitario.Core;
 using Planitario.Services;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace Planitario.Views {
 
@@ -21,6 +22,8 @@ namespace Planitario.Views {
         private readonly PlanitarioWindow main;
         private CancellationTokenSource cts;
         private int shots;
+        private double? firstPa, lastPa;   // angle de la caméra à la première et à la dernière mesure
+        private bool updatingCalibration;
 
         public CameraRotationWindow(PlanitarioWindow main) {
             InitializeComponent();
@@ -33,6 +36,13 @@ namespace Planitario.Views {
             };
             UpdateDisplay();
             StatusText.Text = "Clique sur « Ajuster » pour lancer les poses.";
+
+            // Mise à jour de la calibration : seulement avec Internal Guider 0.3.2+ (PHD2 ne le permet pas)
+            bool canUpdate = GuideFieldWindow.CanUpdateCalibration(out string why);
+            CalibrationBox.IsEnabled = canUpdate;
+            CalibrationLabel.Opacity = canUpdate ? 1 : 0.5;
+            CalibrationBox.ToolTip = CalibrationLabel.ToolTip = why;
+            ToolTipService.SetShowOnDisabled(CalibrationBox, true);
         }
 
         private double TargetRotation => main.Map.FrameRotationDeg;
@@ -68,6 +78,8 @@ namespace Planitario.Views {
                         continue;
                     }
                     failures = 0;
+                    var s = CameraShotService.Current;
+                    if (s != null) { if (!firstPa.HasValue) firstPa = s.PositionAngleDeg; lastPa = s.PositionAngleDeg; }
                     UpdateDisplay();
                     StatusText.Text = $"Pose {shots} résolue à {DateTime.Now:HH'h'mm:ss}. Tourne la caméra, la mesure suivante est en cours…";
                 }
@@ -82,8 +94,43 @@ namespace Planitario.Views {
             }
         }
 
-        private void Stop_Click(object sender, RoutedEventArgs e) {
+        private void InvertLabel_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) =>
+            InvertBox.IsChecked = InvertBox.IsChecked != true;
+
+        private void CalibrationLabel_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) {
+            if (CalibrationBox.IsEnabled) CalibrationBox.IsChecked = CalibrationBox.IsChecked != true;
+        }
+
+        /// <summary>
+        /// Stop : arrête les poses ; si demandé, met à jour la calibration d'Internal Guider avec la rotation mesurée
+        /// entre la première et la dernière astrométrie, puis ferme la fenêtre (elle reste ouverte en cas d'échec).
+        /// </summary>
+        private async void Stop_Click(object sender, RoutedEventArgs e) {
             cts?.Cancel();
+            if (updatingCalibration) return;
+            if (CalibrationBox.IsChecked == true && firstPa.HasValue && lastPa.HasValue) {
+                double delta = ((lastPa.Value - firstPa.Value) % 360 + 540) % 360 - 180;
+                if (Math.Abs(delta) >= 0.3) {
+                    updatingCalibration = true;
+                    AdjustButton.IsEnabled = false;
+                    StatusText.Text = $"Rotation de {delta:+0.0;-0.0;0.0}° : mise à jour de la calibration d'Internal Guider (une impulsion par axe)…";
+                    string err;
+                    try {
+                        err = await GuideFieldWindow.UpdateInternalGuiderCalibrationAsync(delta, CancellationToken.None);
+                    } catch (Exception ex) {
+                        err = ex.Message;
+                    }
+                    updatingCalibration = false;
+                    if (err != null) {
+                        StatusText.Text = $"Calibration non mise à jour : {err}. Stop pour fermer.";
+                        CalibrationBox.IsChecked = false;
+                        Logger.Warning($"Planitario : mise à jour de la calibration d'Internal Guider : {err}");
+                        return;
+                    }
+                    Logger.Info($"Planitario : calibration d'Internal Guider mise à jour après une rotation de {delta:0.0}°");
+                    NINA.Core.Utility.Notification.Notification.ShowSuccess($"Planitario : calibration du guidage mise à jour (rotation de {delta:+0.0;-0.0;0.0}°).");
+                }
+            }
             Close();
         }
 

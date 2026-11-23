@@ -139,6 +139,21 @@ namespace Planitario.Services {
                 Notification.ShowWarning("Planitario : la monture n'est pas connectée.");
                 return false;
             }
+            // 1.9.0 : pointage annoncé aux autres plugins (Pianeta met son aperçu en pause pour que l'astrométrie ait la caméra,
+            // puis note l'étoile de collimation) ; on attend sa réponse 10 s au plus
+            var headers = PluginMessages.TargetHeaders(raDeg, decDeg, mode);
+            await PluginMessages.PublishAsync(PluginMessages.SlewStarted, name, headers, TimeSpan.FromSeconds(10));
+            bool ok = false;
+            try {
+                ok = await SlewToCore(raDeg, decDeg, rotationDeg, name, mode);
+                return ok;
+            } finally {
+                headers["Success"] = ok;
+                _ = PluginMessages.PublishAsync(PluginMessages.SlewEnded, name, headers, TimeSpan.FromSeconds(5));
+            }
+        }
+
+        private static async Task<bool> SlewToCore(double raDeg, double decDeg, double rotationDeg, string name, SlewMode mode) {
             try {
                 if (!await SetFramingTarget(raDeg, decDeg, rotationDeg, name)) return false;
                 var fa = PlanitarioPlugin.Current.Framing;

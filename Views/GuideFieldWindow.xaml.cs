@@ -67,6 +67,36 @@ namespace Planitario.Views {
             return kind == GuiderKind.Phd2 || (kind == GuiderKind.InternalGuider && InternalGuiderExport() != null);
         }
 
+        /// <summary>
+        /// Internal Guider connecté et capable de mettre à jour sa calibration après une rotation (0.3.2 et suivantes) ?
+        /// Sinon, description donne la raison (PHD2 : impossible sans rotateur connecté dans PHD2).
+        /// </summary>
+        public static bool CanUpdateCalibration(out string description) {
+            var kind = Detect(out description);
+            if (kind == GuiderKind.Phd2) {
+                description = "PHD2 ne permet pas de modifier sa calibration de l'extérieur : il la corrige seul uniquement avec un rotateur connecté dans PHD2. Après une rotation à la main, recalibre dans PHD2.";
+                return false;
+            }
+            if (kind != GuiderKind.InternalGuider) { description = "Demande Internal Guider connecté dans NINA."; return false; }
+            if (InternalGuiderExport()?.GetMethod("UpdateCalibrationForRotationAsync") == null) {
+                description = "Mets Internal Guider à jour (0.3.2 ou plus) pour cette fonction.";
+                return false;
+            }
+            description = "Après la rotation, Internal Guider garde ses vitesses de calibration et remesure l'orientation des axes avec une impulsion par axe.";
+            return true;
+        }
+
+        /// <summary>Demande à Internal Guider de mettre à jour sa calibration ; null si c'est fait, sinon la raison.</summary>
+        public static async System.Threading.Tasks.Task<string> UpdateInternalGuiderCalibrationAsync(double deltaDeg, CancellationToken token) {
+            var m = InternalGuiderExport()?.GetMethod("UpdateCalibrationForRotationAsync");
+            if (m == null) return "Internal Guider ne propose pas cette fonction : mets-le à jour";
+            try {
+                return await (System.Threading.Tasks.Task<string>)m.Invoke(null, new object[] { deltaDeg, token });
+            } catch (System.Reflection.TargetInvocationException ex) when (ex.InnerException != null) {
+                return ex.InnerException.Message;
+            }
+        }
+
         /// <summary>Classe d'export d'Internal Guider (version 0.3.1 et suivantes), cherchée par réflexion : aucune dépendance de compilation.</summary>
         private static Type InternalGuiderExport() {
             foreach (var asm in AppDomain.CurrentDomain.GetAssemblies()) {

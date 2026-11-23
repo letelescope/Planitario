@@ -101,7 +101,7 @@ namespace Planitario {
                                 ITelescopeMediator telescopeMediator, IRotatorMediator rotatorMediator,
                                 ISequenceMediator sequenceMediator, IImagingMediator imagingMediator,
                                 IPlateSolverFactory plateSolverFactory, IImageDataFactory imageDataFactory,
-                                IGuiderMediator guiderMediator) {
+                                IGuiderMediator guiderMediator, IMessageBroker messageBroker) {
             Sequence = sequenceMediator;
             Guider = guiderMediator;
             // Dernière prise de vue d'un « Pointer et centrer », incrustée dans la carte
@@ -111,6 +111,8 @@ namespace Planitario {
             Telescope = telescopeMediator;
             Rotator = rotatorMediator;
             options = new PluginOptionsAccessor(profileService, Guid.Parse(Identifier));
+            // 1.9.0 : messages entre plugins (lien avec Pianeta : pointage des étoiles de collimation)
+            Services.PluginMessages.Initialize(messageBroker, Guid.Parse(Identifier));
             emulator = new StellariumEmulator(PlanitarioState.Instance, GetSite) { BeforeImport = OnImportRequested };
             Current = this;
 
@@ -132,6 +134,7 @@ namespace Planitario {
             // NINA retrouve le vrai Stellarium. Le mode intégré est réappliqué au prochain démarrage.
             emulator.Stop();
             Services.CameraShotService.Shutdown();
+            Services.PluginMessages.Teardown();
             RestoreStellariumSettings();
             profileService.BeforeProfileChanging -= OnBeforeProfileChanging;
             profileService.ProfileChanged -= OnProfileChanged;
